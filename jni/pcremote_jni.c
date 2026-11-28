@@ -111,20 +111,27 @@ static char* get_string(JNIEnv* env, jstring value)
 /* H.264 stays off unless this property says otherwise (testing): the platform's software
  * decoder holds pictures back, and clients using it showed a blank session. */
 #define H264_PROPERTY "persist.pcremote.h264"
+/* The same switch where SELinux lets adb set it and the app read it without policy changes. */
+#define H264_DEBUG_PROPERTY "debug.pcremote.h264"
+
+static BOOL is_property_on(const char* name)
+{
+	char value[PROP_VALUE_MAX] = { 0 };
+	(void)__system_property_get(name, value);
+	return (strcmp(value, "1") == 0) || (strcmp(value, "true") == 0);
+}
 
 static BOOL is_h264_enabled(void)
 {
-	char value[PROP_VALUE_MAX] = { 0 };
-	(void)__system_property_get(H264_PROPERTY, value);
-	return (strcmp(value, "1") == 0) || (strcmp(value, "true") == 0);
+	return is_property_on(H264_PROPERTY) || is_property_on(H264_DEBUG_PROPERTY);
 }
 
 static BOOL configure(rdpShadowServer* server, jint port, const char* configDir, const char* sam)
 {
 	const BOOL h264 = is_h264_enabled();
 	android_subsystem_set_trailing(h264);
-	__android_log_print(ANDROID_LOG_INFO, LOGCAT_TAG, "H.264 %s (%s)", h264 ? "on" : "off",
-	                    H264_PROPERTY);
+	__android_log_print(ANDROID_LOG_INFO, LOGCAT_TAG, "H.264 %s (%s, %s)", h264 ? "on" : "off",
+	                    H264_PROPERTY, H264_DEBUG_PROPERTY);
 	rdpSettings* settings = server->settings;
 	server->port = (DWORD)port;
 	server->authentication = TRUE;
