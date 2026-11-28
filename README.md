@@ -2,8 +2,10 @@
 
 The RDP server of LineageOS for PCs. When the user turns **Remote desktop** on (Settings >
 System > Remote desktop), another computer can connect to this PC with any RDP client
-(Windows' Remote Desktop Connection, FreeRDP's `xfreerdp`/`sdl-freerdp`, Ponte on Android) and
+(Windows' Remote Desktop Connection, FreeRDP's `xfreerdp`/`sdl-freerdp`, [CapivaRDP](https://github.com/mateusseiboth/rdp-client-android) on Android) and
 use it: see the screen, type, use the mouse, copy and paste text, and hear its sound.
+
+![Remote desktop on, waiting for a connection.](docs/screenshots/01-remote-desktop.png)
 
 It is off by default, and nothing listens on the network while it is off.
 
