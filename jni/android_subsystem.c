@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include <winpr/collections.h>
+#include <winpr/interlocked.h>
 #include <winpr/synch.h>
 #include <winpr/thread.h>
 #include <freerdp/codec/audio.h>
@@ -68,13 +69,45 @@ static AndroidSubsystem* g_subsystem = NULL;
 static UINT32 g_width = 1280;
 static UINT32 g_height = 720;
 
+/* The first events of each kind in a session are logged at INFO, the rest at DEBUG: enough to
+ * see whether input arrives without flooding the log. */
+#define INPUT_LOG_LIMIT 5
+
+typedef enum
+{
+	INPUT_KEY,
+	INPUT_MOUSE,
+	INPUT_KINDS
+} InputKind;
+
+static const char* const INPUT_NAMES[INPUT_KINDS] = { "key", "mouse" };
+static volatile LONG g_inputLogged[INPUT_KINDS] = { 0 };
+static volatile LONG g_inputDropsLogged = 0;
+
+static void reset_input_log(void)
+{
+	for (size_t x = 0; x < INPUT_KINDS; x++)
+		(void)InterlockedExchange(&g_inputLogged[x], 0);
+	(void)InterlockedExchange(&g_inputDropsLogged, 0);
+}
+
+static void log_input(InputKind kind, jint flags, jint a, jint b)
+{
+	const DWORD level =
+	    (InterlockedIncrement(&g_inputLogged[kind]) <= INPUT_LOG_LIMIT) ? WLOG_INFO : WLOG_DEBUG;
+	WLog_Print(WLog_Get(TAG), level, "%s input flags=0x%04" PRIx32 " %" PRId32 " %" PRId32,
+	           INPUT_NAMES[kind], (UINT32)flags, (INT32)a, (INT32)b);
+}
+
 static void call_input(jmethodID method, jint flags, jint a, jint b)
 {
-	WLog_DBG(TAG, "input flags=0x%04" PRIx32 " %" PRId32 " %" PRId32, (UINT32)flags, (INT32)a,
-	         (INT32)b);
 	JNIEnv* env = pcremote_env();
 	if (!env || !g_jni.callbacks)
+	{
+		if (InterlockedIncrement(&g_inputDropsLogged) == 1)
+			WLog_ERR(TAG, "input dropped: %s", env ? "no service callbacks" : "no Java thread");
 		return;
+	}
 	(*env)->CallVoidMethod(env, g_jni.callbacks, method, flags, a, b);
 	pcremote_check(env);
 }
@@ -88,6 +121,7 @@ static BOOL on_synchronize(rdpShadowSubsystem* subsystem, rdpShadowClient* clien
 static BOOL on_keyboard(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UINT16 flags,
                         UINT8 code)
 {
+	log_input(INPUT_KEY, flags, code, 0);
 	call_input(g_jni.onKeyboard, flags, code, 0);
 	return TRUE;
 }
@@ -95,6 +129,7 @@ static BOOL on_keyboard(rdpShadowSubsystem* subsystem, rdpShadowClient* client, 
 static BOOL on_unicode(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UINT16 flags,
                        UINT16 code)
 {
+	log_input(INPUT_KEY, flags, code, 0);
 	call_input(g_jni.onUnicode, flags, code, 0);
 	return TRUE;
 }
@@ -102,6 +137,9 @@ static BOOL on_unicode(rdpShadowSubsystem* subsystem, rdpShadowClient* client, U
 static BOOL on_mouse(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UINT16 flags,
                      UINT16 x, UINT16 y)
 {
+	/* Moves would use up the logged events before the first click. */
+	if (flags != PTR_FLAGS_MOVE)
+		log_input(INPUT_MOUSE, flags, x, y);
 	call_input(g_jni.onMouse, flags, x, y);
 	return TRUE;
 }
@@ -109,6 +147,7 @@ static BOOL on_mouse(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UIN
 static BOOL on_extended_mouse(rdpShadowSubsystem* subsystem, rdpShadowClient* client,
                               UINT16 flags, UINT16 x, UINT16 y)
 {
+	log_input(INPUT_MOUSE, flags, x, y);
 	call_input(g_jni.onExtendedMouse, flags, x, y);
 	return TRUE;
 }
@@ -117,6 +156,7 @@ static BOOL on_client_connect(rdpShadowSubsystem* subsystem, rdpShadowClient* cl
 {
 	if (!clients_add(client))
 		return FALSE;
+	reset_input_log();
 	clients_send_pointer(client);
 	android_subsystem_refresh();
 	WLog_INFO(TAG, "client connected, sharing the screen");

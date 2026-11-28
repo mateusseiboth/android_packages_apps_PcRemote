@@ -147,6 +147,7 @@ class RemoteDesktopService : Service(), ServerCallbacks {
 
     override fun onClientsChanged(clients: Array<String>) {
         val list = clients.mapNotNull(RemoteClient::parse)
+        if (list.size > RemoteState.clients.value.size) input.startLogging()
         RemoteState.setClients(list)
         mainExecutor.execute {
             if (list.isEmpty()) stopSharing() else startSharing()

@@ -1,13 +1,17 @@
 package org.lineageos.pcremote.server
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.input.InputManager
 import android.os.SystemClock
+import android.util.Log
+import android.view.Display
 import android.view.InputDevice
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.Display
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Turns client input into Android input events on one display (INJECT_EVENTS, platform
@@ -19,8 +23,9 @@ import android.view.Display
  * characters with the layout the user chose for it. Unicode input from clients is typed with the
  * virtual keyboard's character map.
  */
-class InputInjector(context: Context, private val displayId: Int = Display.DEFAULT_DISPLAY) {
+class InputInjector(private val context: Context, private val displayId: Int = Display.DEFAULT_DISPLAY) {
     private val input = context.getSystemService(InputManager::class.java)
+    private val logged = AtomicInteger()
     private var meta = 0
     private var locks = 0
     private var buttons = 0
@@ -157,11 +162,30 @@ class InputInjector(context: Context, private val displayId: Int = Display.DEFAU
         event.recycle()
     }
 
+    /** A new session: its first injections are logged again, with the permission state. */
+    fun startLogging() {
+        logged.set(0)
+        val granted = context.checkSelfPermission(Manifest.permission.INJECT_EVENTS) == PackageManager.PERMISSION_GRANTED
+        Log.i(TAG, "input: INJECT_EVENTS ${if (granted) "granted" else "missing"}, display $displayId, keyboard $keyboardId")
+    }
+
     private fun inject(event: android.view.InputEvent) {
-        input.injectInputEvent(event, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC)
+        val injected = runCatching { input.injectInputEvent(event, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC) }
+            .onFailure { Log.w(TAG, "input not injected: ${it.javaClass.simpleName}: ${it.message}") }
+            .getOrDefault(false)
+        // Pointer moves would use up the logged events before the first click.
+        if (injected && event is MotionEvent && event.actionMasked == MotionEvent.ACTION_HOVER_MOVE) return
+        val count = logged.incrementAndGet()
+        if (count <= LOG_LIMIT) Log.i(TAG, "injected=$injected $event")
+        if (!injected && count in (LOG_LIMIT + 1)..FAILURE_LOG_LIMIT) Log.w(TAG, "injected=false $event")
     }
 
     private companion object {
+        const val TAG = "PcRemote"
+        /** Injections logged per session at INFO; failures after them, up to the second limit. */
+        const val LOG_LIMIT = 10
+        const val FAILURE_LOG_LIMIT = 50
+
         const val EXTENDED = 0x100
         const val KBD_EXTENDED = 0x0100
         const val KBD_EXTENDED1 = 0x0200

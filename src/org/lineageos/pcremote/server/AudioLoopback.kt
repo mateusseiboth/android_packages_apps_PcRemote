@@ -33,7 +33,9 @@ class AudioLoopback(private val context: Context) {
             CAPTURED_USAGES.forEach { usage ->
                 addRule(AudioAttributes.Builder().setUsage(usage).build(), AudioMixingRule.RULE_MATCH_ATTRIBUTE_USAGE)
             }
-            allowPrivilegedPlaybackCapture(true)
+            // No allowPrivilegedPlaybackCapture: a privileged mix is limited to 16 kHz mono
+            // (AudioMix.canBeUsedForPrivilegedMediaCapture). Apps that opt out of capture stay
+            // silent for clients, everything else comes through at full quality.
         }.build()
         val mix = AudioMix.Builder(rule)
             .setFormat(format)
