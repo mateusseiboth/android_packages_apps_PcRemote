@@ -223,12 +223,13 @@ static int subsystem_uninit(rdpShadowSubsystem* base)
 }
 
 /* The front buffer against the surface: copy what changed and tell the clients. */
-static void publish(AndroidSubsystem* subsystem, BOOL everything)
+/* Returns TRUE when a changed frame went out. */
+static BOOL publish(AndroidSubsystem* subsystem, BOOL everything)
 {
 	rdpShadowServer* server = subsystem->base.server;
 	rdpShadowSurface* surface = server ? server->surface : NULL;
 	if (!surface || !subsystem->front)
-		return;
+		return FALSE;
 
 	const UINT32 stride = subsystem->frameWidth * 4;
 	RECTANGLE_16 invalid = { 0 };
@@ -256,13 +257,36 @@ static void publish(AndroidSubsystem* subsystem, BOOL everything)
 	const BOOL empty = region16_is_empty(&surface->invalidRegion);
 	LeaveCriticalSection(&surface->lock);
 	if (changed <= 0 || empty)
-		return;
+		return FALSE;
 
 	/* Waits until every client took the frame: the clients pace the capture. */
 	WLog_DBG(TAG, "frame %" PRIu16 "x%" PRIu16 " at %" PRIu16 ",%" PRIu16, invalid.right - invalid.left,
 	         invalid.bottom - invalid.top, invalid.left, invalid.top);
 	shadow_subsystem_frame_update(&subsystem->base);
 
+	EnterCriticalSection(&surface->lock);
+	region16_clear(&surface->invalidRegion);
+	LeaveCriticalSection(&surface->lock);
+	return TRUE;
+}
+
+/* After the screen stops changing, a few frames with a tiny unchanged area: a client decoder
+ * that holds pictures back (software H.264 decoders hold two) gets the input it needs to show
+ * the last change. Unchanged frames cost a few bytes each. */
+#define TRAILING_FRAMES 4
+#define TRAILING_INTERVAL_MS 33
+
+static void publish_trailing(AndroidSubsystem* subsystem)
+{
+	rdpShadowServer* server = subsystem->base.server;
+	rdpShadowSurface* surface = server ? server->surface : NULL;
+	if (!surface)
+		return;
+	const RECTANGLE_16 corner = { 0, 0, 16, 16 };
+	EnterCriticalSection(&surface->lock);
+	(void)region16_union_rect(&surface->invalidRegion, &surface->invalidRegion, &corner);
+	LeaveCriticalSection(&surface->lock);
+	shadow_subsystem_frame_update(&subsystem->base);
 	EnterCriticalSection(&surface->lock);
 	region16_clear(&surface->invalidRegion);
 	LeaveCriticalSection(&surface->lock);
@@ -314,12 +338,21 @@ static DWORD WINAPI capture_thread(LPVOID arg)
 	AndroidSubsystem* subsystem = arg;
 	HANDLE events[] = { subsystem->stopEvent, subsystem->frameEvent,
 		                MessageQueue_Event(subsystem->base.MsgPipe->In) };
+	int trailing = 0;
 
 	for (;;)
 	{
-		const DWORD status = WaitForMultipleObjects(ARRAYSIZE(events), events, FALSE, INFINITE);
+		const DWORD status = WaitForMultipleObjects(ARRAYSIZE(events), events, FALSE,
+		                                            trailing > 0 ? TRAILING_INTERVAL_MS : INFINITE);
 		if ((status == WAIT_OBJECT_0) || (status == WAIT_FAILED))
 			break;
+		if (status == WAIT_TIMEOUT)
+		{
+			trailing--;
+			if (ArrayList_Count(subsystem->base.server->clients) > 0)
+				publish_trailing(subsystem);
+			continue;
+		}
 		if (status == WAIT_OBJECT_0 + 2)
 		{
 			process_messages(subsystem);
@@ -333,7 +366,8 @@ static DWORD WINAPI capture_thread(LPVOID arg)
 		if (ArrayList_Count(subsystem->base.server->clients) < 1)
 			continue;
 		follow_size(subsystem);
-		publish(subsystem, everything);
+		if (publish(subsystem, everything))
+			trailing = TRAILING_FRAMES;
 	}
 	return 0;
 }
