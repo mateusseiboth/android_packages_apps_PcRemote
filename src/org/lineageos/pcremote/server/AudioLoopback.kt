@@ -26,7 +26,8 @@ class AudioLoopback(private val context: Context) {
         val format = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
             .setSampleRate(RATE)
-            .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
+            // A mix is defined for playback; the recorder gets the matching input mask.
+            .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
             .build()
         val rule = AudioMixingRule.Builder().apply {
             CAPTURED_USAGES.forEach { usage ->
