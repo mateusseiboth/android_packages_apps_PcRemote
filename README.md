@@ -83,6 +83,11 @@ Part of the platform build (`PcRemote` in `PRODUCT_PACKAGES`). Without a full bu
 - Settings: the System entry lives in our Settings fork (`RemoteDesktopPreferenceController`),
   opening `org.lineageos.pcremote.action.REMOTE_DESKTOP_SETTINGS`.
 
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE). Copyright 2026 Mateus Seiboth. Third-party code keeps its own
+license (see Credits).
+
 ## Credits
 
 - [FreeRDP](https://github.com/FreeRDP/FreeRDP), Apache License 2.0, by the FreeRDP project and
