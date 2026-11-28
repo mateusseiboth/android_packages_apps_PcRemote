@@ -123,7 +123,7 @@ class RemoteDesktopService : Service(), ServerCallbacks {
         sharing = true
         mirror.start()
         // Sound is optional: a refused audio policy costs the sound, not the session.
-        runCatching { audio.start() }.onFailure { Log.w(TAG, "no sound for clients", it) }
+        runCatching { audio.start() }.onFailure { Log.w(TAG, "no sound for clients: ${it.javaClass.simpleName}: ${it.message}", it) }
     }
 
     private fun stopSharing() {

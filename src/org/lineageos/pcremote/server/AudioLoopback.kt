@@ -40,11 +40,14 @@ class AudioLoopback(private val context: Context) {
             .setRouteFlags(AudioMix.ROUTE_FLAG_LOOP_BACK_RENDER)
             .build()
         val built = AudioPolicy.Builder(context).addMix(mix).build()
-        if (audio.registerAudioPolicy(built) != AudioManager.SUCCESS) {
-            Log.w(TAG, "audio policy not registered; no sound for clients")
+        val registered = audio.registerAudioPolicy(built)
+        if (registered != AudioManager.SUCCESS) {
+            Log.w(TAG, "audio policy not registered (error $registered); no sound for clients")
             return
         }
-        val recorder = runCatching { built.createAudioRecordSink(mix) }.getOrNull()
+        val recorder = runCatching { built.createAudioRecordSink(mix) }
+            .onFailure { Log.w(TAG, "no loopback recorder: ${it.javaClass.simpleName}: ${it.message}", it) }
+            .getOrNull()
         if (recorder == null) {
             audio.unregisterAudioPolicy(built)
             return
