@@ -1,0 +1,4 @@
+# The native server registers RemoteNative's methods by name and calls ServerCallbacks by name.
+-keep class org.lineageos.pcremote.server.RemoteNative { *; }
+-keep interface org.lineageos.pcremote.server.ServerCallbacks { *; }
+-keep class * implements org.lineageos.pcremote.server.ServerCallbacks { *; }

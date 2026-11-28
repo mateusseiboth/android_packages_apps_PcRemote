@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Área de trabalho remota</string>
+
+    <string name="switch_title">Área de trabalho remota</string>
+    <string name="status_off">Desativada. Outros computadores não podem se conectar.</string>
+    <string name="status_starting">Ativando</string>
+    <string name="status_listening">Ativada. Aguardando uma conexão.</string>
+    <string name="status_connected">Alguém está conectado agora.</string>
+    <string name="status_failed">Não foi possível ativar. Tente outra porta.</string>
+
+    <string name="connect_title">Como conectar</string>
+    <string name="connect_text">Em um app de área de trabalho remota no outro computador, digite um destes endereços e depois o usuário e a senha abaixo.</string>
+    <string name="connect_no_network">Este computador não está conectado a uma rede.</string>
+    <string name="label_address">Endereço</string>
+    <string name="label_user">Usuário</string>
+    <string name="label_password">Senha</string>
+    <string name="label_password_again">Senha de novo</string>
+    <string name="label_port">Porta</string>
+    <string name="password_yours">A que você definiu para o acesso remoto</string>
+
+    <string name="clients_title">Conectados agora</string>
+    <string name="clients_none">Ninguém conectado.</string>
+    <string name="client_unknown">Endereço desconhecido</string>
+    <string name="client_user">Como %1$s</string>
+
+    <string name="access_title">Acesso</string>
+    <string name="password_set">Definida</string>
+    <string name="password_not_set">Não definida. Defina uma para ativar a área de trabalho remota.</string>
+    <string name="password_title">Senha do acesso remoto</string>
+    <string name="password_text">Use pelo menos %1$d caracteres. Quem tiver esta senha e o endereço pode usar este computador.</string>
+
+    <string name="action_back">Voltar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_disconnect">Desconectar</string>
+
+    <string name="channel_listening">Área de trabalho remota ativada</string>
+    <string name="channel_connected">Conexões de área de trabalho remota</string>
+    <string name="notification_on">A área de trabalho remota está ativada</string>
+    <string name="notification_on_text">Conecte a %1$s</string>
+    <string name="notification_no_network">Aguardando uma rede</string>
+    <string name="notification_connected">Alguém está usando este computador remotamente</string>
+</resources>

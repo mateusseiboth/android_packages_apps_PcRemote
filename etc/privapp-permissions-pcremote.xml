@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privileged permissions of PcRemote (system_ext priv-app, platform signed). -->
+<permissions>
+    <privapp-permissions package="org.lineageos.pcremote">
+        <!-- Sound for clients: a loopback audio policy mix of what apps play. -->
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
+        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
+    </privapp-permissions>
+</permissions>

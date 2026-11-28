@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Runtime permissions PcRemote holds from the start: the server's notification and clients on
+     the local network. Nothing listens until the user turns remote desktop on. -->
+<exceptions>
+    <exception package="org.lineageos.pcremote">
+        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
+        <permission name="android.permission.ACCESS_LOCAL_NETWORK" fixed="false" />
+    </exception>
+</exceptions>

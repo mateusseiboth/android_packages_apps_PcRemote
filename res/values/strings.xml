@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Remote desktop</string>
+
+    <string name="switch_title">Remote desktop</string>
+    <string name="status_off">Off. Other computers cannot connect.</string>
+    <string name="status_starting">Turning on</string>
+    <string name="status_listening">On. Waiting for a connection.</string>
+    <string name="status_connected">Someone is connected now.</string>
+    <string name="status_failed">Could not turn on. Try another port.</string>
+
+    <string name="connect_title">How to connect</string>
+    <string name="connect_text">In a remote desktop app on the other computer, type one of these addresses, then the user and password below.</string>
+    <string name="connect_no_network">This computer is not connected to a network.</string>
+    <string name="label_address">Address</string>
+    <string name="label_user">User</string>
+    <string name="label_password">Password</string>
+    <string name="label_password_again">Password again</string>
+    <string name="label_port">Port</string>
+    <string name="password_yours">The one you set for remote access</string>
+
+    <string name="clients_title">Connected now</string>
+    <string name="clients_none">Nobody is connected.</string>
+    <string name="client_unknown">Unknown address</string>
+    <string name="client_user">As %1$s</string>
+
+    <string name="access_title">Access</string>
+    <string name="password_set">Set</string>
+    <string name="password_not_set">Not set. Set one to turn remote desktop on.</string>
+    <string name="password_title">Password for remote access</string>
+    <string name="password_text">Use at least %1$d characters. Anyone with this password and the address can use this computer.</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_disconnect">Disconnect</string>
+
+    <string name="channel_listening">Remote desktop on</string>
+    <string name="channel_connected">Remote desktop connections</string>
+    <string name="notification_on">Remote desktop is on</string>
+    <string name="notification_on_text">Connect to %1$s</string>
+    <string name="notification_no_network">Waiting for a network</string>
+    <string name="notification_connected">Someone is using this computer remotely</string>
+</resources>

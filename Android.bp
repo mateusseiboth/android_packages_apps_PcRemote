@@ -1,0 +1,92 @@
+// PcRemote: "Remote desktop", the RDP server of LineageOS for PCs. Off until the user turns it on
+// in Settings > System > Remote desktop; then FreeRDP's shadow server (external/freerdp, branch
+// pc) listens with this app's Android subsystem: display mirror, input injection, clipboard and
+// sound.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_library_shared {
+    name: "libpcremote_jni",
+    srcs: ["jni/*.c"],
+    header_libs: [
+        "jni_headers",
+        "libfreerdp3_android_headers",
+    ],
+    // Dependents first: the shadow server, server common, channels, libfreerdp, WinPR.
+    static_libs: [
+        "libfreerdp3_shadow_android",
+        "libfreerdp3_server_android",
+        "libfreerdp3_server_channels_android",
+        "libfreerdp3_android",
+        "libwinpr3_tools_android",
+        "libwinpr3_android",
+    ],
+    shared_libs: [
+        "libcrypto",
+        "libssl",
+        "liblog",
+        "libmediandk",
+    ],
+    c_std: "gnu11",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-unused-parameter",
+        "-fvisibility=hidden",
+    ],
+    compile_multilib: "64",
+    system_ext_specific: true,
+}
+
+android_app {
+    name: "PcRemote",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    jni_libs: ["libpcremote_jni"],
+    compile_multilib: "64",
+    static_libs: [
+        "androidx.activity_activity",
+        "androidx.activity_activity-compose",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.animation_animation",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-core",
+        "androidx.compose.material_material-icons-extended",
+        "kotlinx_coroutines_android",
+    ],
+    optimize: {
+        optimize: true,
+        shrink_resources: true,
+        proguard_flags_files: ["proguard.flags"],
+    },
+    required: [
+        "privapp-permissions-pcremote.xml",
+        "default-permissions-pcremote.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-pcremote.xml",
+    src: "etc/privapp-permissions-pcremote.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+// The notification and local network access are allowed from the first start.
+prebuilt_etc {
+    name: "default-permissions-pcremote.xml",
+    src: "etc/default-permissions-pcremote.xml",
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}
