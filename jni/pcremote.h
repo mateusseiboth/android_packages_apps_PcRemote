@@ -43,6 +43,8 @@ BOOL android_subsystem_push_audio(const BYTE* pcm, size_t bytes);
 BOOL android_subsystem_set_pointer(const UINT32* argb, UINT32 width, UINT32 height, UINT32 hotX,
                                    UINT32 hotY);
 void android_subsystem_set_size(UINT32 width, UINT32 height);
+/* Trailing unchanged frames after each change, for H.264 clients whose decoder lags. */
+void android_subsystem_set_trailing(BOOL enabled);
 void android_subsystem_refresh(void);
 
 /* Connected clients and their clipboards (clients.c). */

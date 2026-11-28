@@ -67,6 +67,7 @@ typedef struct
 /* One server runs at a time; the app pushes frames to it. */
 static AndroidSubsystem* g_subsystem = NULL;
 static UINT32 g_width = 1280;
+static BOOL g_trailing = FALSE;
 static UINT32 g_height = 720;
 
 /* The first events of each kind in a session are logged at INFO, the rest at DEBUG: enough to
@@ -366,7 +367,7 @@ static DWORD WINAPI capture_thread(LPVOID arg)
 		if (ArrayList_Count(subsystem->base.server->clients) < 1)
 			continue;
 		follow_size(subsystem);
-		if (publish(subsystem, everything))
+		if (publish(subsystem, everything) && g_trailing)
 			trailing = TRAILING_FRAMES;
 	}
 	return 0;
@@ -455,6 +456,11 @@ int ShadowSubsystemEntry(RDP_SHADOW_ENTRY_POINTS* entryPoints)
 	entryPoints->Stop = subsystem_stop;
 	entryPoints->EnumMonitors = enum_monitors;
 	return 1;
+}
+
+void android_subsystem_set_trailing(BOOL enabled)
+{
+	g_trailing = enabled;
 }
 
 void android_subsystem_set_size(UINT32 width, UINT32 height)

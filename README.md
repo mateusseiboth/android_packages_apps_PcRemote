@@ -18,9 +18,10 @@ It is off by default, and nothing listens on the network while it is off.
   signed certificate the server creates on first start, several clients at once.
 - **Screen**: the default display is mirrored into an ImageReader by an auto mirror virtual
   display (CAPTURE_VIDEO_OUTPUT); only changed areas are encoded. Graphics go through the RDP
-  graphics pipeline, H.264 (AVC420) encoded by MediaCodec (FreeRDP's MediaCodec backend; the
-  hardware encoder when the device has one, Android's software encoder otherwise), falling back
-  to RemoteFX progressive, RemoteFX or planar when a client does not take H.264. When the display
+  graphics pipeline with RemoteFX progressive, RemoteFX or planar. H.264 (AVC420, encoded by
+  FreeRDP's MediaCodec backend) is off by default: Android's software H.264 decoder holds
+  pictures back and clients using it stayed blank. `setprop persist.pcremote.h264 1` turns it on
+  for testing (with trailing unchanged frames that push the pictures out). When the display
   changes size or rotates, the mirror is rebuilt and clients get a desktop resize.
 - **Input**: keys arrive as PC scancodes and are injected (INJECT_EVENTS) as the key at that
   place on the attached keyboard's layout, with the keyboard's device id so apps use its layout;

@@ -5,6 +5,7 @@
  */
 #include <pthread.h>
 #include <android/log.h>
+#include <sys/system_properties.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -107,8 +108,23 @@ static char* get_string(JNIEnv* env, jstring value)
 }
 
 /* NLA only: the shadow server checks the password against the SAM file (NT hash). */
+/* H.264 stays off unless this property says otherwise (testing): the platform's software
+ * decoder holds pictures back, and clients using it showed a blank session. */
+#define H264_PROPERTY "persist.pcremote.h264"
+
+static BOOL is_h264_enabled(void)
+{
+	char value[PROP_VALUE_MAX] = { 0 };
+	(void)__system_property_get(H264_PROPERTY, value);
+	return (strcmp(value, "1") == 0) || (strcmp(value, "true") == 0);
+}
+
 static BOOL configure(rdpShadowServer* server, jint port, const char* configDir, const char* sam)
 {
+	const BOOL h264 = is_h264_enabled();
+	android_subsystem_set_trailing(h264);
+	__android_log_print(ANDROID_LOG_INFO, LOGCAT_TAG, "H.264 %s (%s)", h264 ? "on" : "off",
+	                    H264_PROPERTY);
 	rdpSettings* settings = server->settings;
 	server->port = (DWORD)port;
 	server->authentication = TRUE;
@@ -124,7 +140,7 @@ static BOOL configure(rdpShadowServer* server, jint port, const char* configDir,
 	       freerdp_settings_set_bool(settings, FreeRDP_UseRdpSecurityLayer, FALSE) &&
 	       freerdp_settings_set_string(settings, FreeRDP_NtlmSamFile, sam) &&
 	       freerdp_settings_set_bool(settings, FreeRDP_SupportGraphicsPipeline, TRUE) &&
-	       freerdp_settings_set_bool(settings, FreeRDP_GfxH264, TRUE) &&
+	       freerdp_settings_set_bool(settings, FreeRDP_GfxH264, h264) &&
 	       /* AVC444 needs two encodes per frame: the encoder keeps up better with AVC420. */
 	       freerdp_settings_set_bool(settings, FreeRDP_GfxAVC444, FALSE) &&
 	       freerdp_settings_set_bool(settings, FreeRDP_GfxAVC444v2, FALSE) &&
