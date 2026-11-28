@@ -19,7 +19,7 @@
     <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT" />
     <!-- The server runs in a foreground service with a notification, also after a restart. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -46,10 +46,16 @@
             </intent-filter>
         </activity>
 
+        <!-- specialUse: an RDP server waiting for connections fits no other type (systemExempted also needs exact
+             alarm access or a power save exemption on Android 17, and refused to start). -->
         <service
             android:name=".server.RemoteDesktopService"
             android:exported="false"
-            android:foregroundServiceType="systemExempted" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Remote desktop server: listens for RDP connections while the user has it on" />
+        </service>
 
         <receiver
             android:name=".server.BootReceiver"

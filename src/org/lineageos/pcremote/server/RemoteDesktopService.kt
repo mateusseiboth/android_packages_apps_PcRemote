@@ -49,7 +49,7 @@ class RemoteDesktopService : Service(), ServerCallbacks {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         val restart = intent?.action == ACTION_RESTART
         lifecycle.execute {
             if (restart && running) stopServer()
