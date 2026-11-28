@@ -156,10 +156,16 @@ static CliprdrServerContext* open_clipboard(Client* c)
 {
 	rdpShadowClient* client = c->client;
 	if (!WTSVirtualChannelManagerIsChannelJoined(client->vcm, CLIPRDR_SVC_CHANNEL_NAME))
+	{
+		WLog_INFO(TAG, "the client has no clipboard channel");
 		return NULL;
+	}
 	CliprdrServerContext* cliprdr = cliprdr_server_context_new(client->vcm);
 	if (!cliprdr)
+	{
+		WLog_WARN(TAG, "clipboard: no memory, the session goes on without it");
 		return NULL;
+	}
 	cliprdr->custom = c;
 	cliprdr->rdpcontext = &client->context;
 	cliprdr->useLongFormatNames = TRUE;
@@ -169,11 +175,15 @@ static CliprdrServerContext* open_clipboard(Client* c)
 	cliprdr->ClientFormatListResponse = on_client_format_list_response;
 	cliprdr->ClientFormatDataRequest = on_client_format_data_request;
 	cliprdr->ClientFormatDataResponse = on_client_format_data_response;
-	if (cliprdr->Start(cliprdr) != CHANNEL_RC_OK)
+	const UINT rc = cliprdr->Start(cliprdr);
+	if (rc != CHANNEL_RC_OK)
 	{
+		WLog_WARN(TAG, "clipboard did not start (0x%08" PRIx32 "), the session goes on without it",
+		          rc);
 		cliprdr_server_context_free(cliprdr);
 		return NULL;
 	}
+	WLog_INFO(TAG, "clipboard ready");
 	return cliprdr;
 }
 
@@ -212,11 +222,15 @@ BOOL clients_add(rdpShadowClient* client)
 {
 	Client* c = calloc(1, sizeof(Client));
 	if (!c)
+	{
+		WLog_ERR(TAG, "client: no memory");
 		return FALSE;
+	}
 	c->client = client;
 	c->cliprdr = open_clipboard(c);
-	if (!ArrayList_Append(g_clients, c))
+	if (!g_clients || !ArrayList_Append(g_clients, c))
 	{
+		WLog_ERR(TAG, "client list %s", g_clients ? "full (no memory)" : "missing (clients_init)");
 		free_client(c);
 		return FALSE;
 	}

@@ -119,6 +119,7 @@ static BOOL on_client_connect(rdpShadowSubsystem* subsystem, rdpShadowClient* cl
 		return FALSE;
 	clients_send_pointer(client);
 	android_subsystem_refresh();
+	WLog_INFO(TAG, "client connected, sharing the screen");
 	return TRUE;
 }
 
