@@ -1,5 +1,6 @@
 package org.lineageos.pcremote.server
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +12,7 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.util.Log
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.lineageos.pcremote.R
 import org.lineageos.pcremote.ui.RemoteSettingsActivity
 
@@ -26,7 +28,7 @@ class RemoteDesktopService : Service(), ServerCallbacks {
     private lateinit var clipboard: ClipboardSync
     private lateinit var audio: AudioLoopback
     /** Starting and stopping the server can take a moment (certificate, threads): off the main thread. */
-    private val lifecycle = Executors.newSingleThreadExecutor()
+    private val lifecycle = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var running = false
     private var sharing = false
 
@@ -49,13 +51,24 @@ class RemoteDesktopService : Service(), ServerCallbacks {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (!goForeground()) return START_NOT_STICKY
         val restart = intent?.action == ACTION_RESTART
         lifecycle.execute {
             if (restart && running) stopServer()
-            if (!running) startServer(settings.config.value)
+            if (!running) startServer(settings.config.value, attempt = 1)
         }
         return START_STICKY
+    }
+
+    /** False when Android refuses the foreground start: the service stops instead of crashing. */
+    private fun goForeground(): Boolean = try {
+        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        true
+    } catch (e: ForegroundServiceStartNotAllowedException) {
+        Log.e(TAG, "foreground start refused", e)
+        RemoteState.setStatus(ServerStatus.FAILED)
+        stopSelf()
+        false
     }
 
     private fun stopServer() {
@@ -64,18 +77,31 @@ class RemoteDesktopService : Service(), ServerCallbacks {
         running = false
     }
 
-    private fun startServer(config: RemoteConfig) {
+    /**
+     * Starts listening. After a crash Android brings the service back in a new process while the
+     * old one may still hold the port for a few seconds, so a failed start is tried again, later.
+     */
+    private fun startServer(config: RemoteConfig, attempt: Int) {
+        if (running || lifecycle.isShutdown) return
         settings.writeSamFile()
         val (width, height) = mirror.currentSize()
+        Log.i(TAG, "starting the server on port ${config.port}, attempt $attempt")
         running = RemoteNative.start(settings.configDir.absolutePath, config.port, settings.samFile.absolutePath, width, height, this)
-        RemoteState.setStatus(if (running) ServerStatus.LISTENING else ServerStatus.FAILED)
-        if (!running) {
-            Log.e(TAG, "remote desktop server failed on port ${config.port}")
+        if (running) {
+            RemoteState.setStatus(ServerStatus.LISTENING)
+            PointerShape.send(this)
+            clipboard.start()
+            return
+        }
+        val delay = RETRY_DELAYS_S.getOrNull(attempt - 1)
+        if (delay == null) {
+            Log.e(TAG, "remote desktop server failed on port ${config.port}; giving up")
+            RemoteState.setStatus(ServerStatus.FAILED)
             mainExecutor.execute { stopSelf() }
             return
         }
-        PointerShape.send(this)
-        clipboard.start()
+        Log.w(TAG, "remote desktop server failed on port ${config.port}; trying again in $delay s")
+        lifecycle.schedule({ startServer(settings.config.value, attempt + 1) }, delay, TimeUnit.SECONDS)
     }
 
     override fun onDestroy() {
@@ -172,6 +198,9 @@ class RemoteDesktopService : Service(), ServerCallbacks {
         private const val CHANNEL_CONNECTED = "connected"
         private const val ACTION_DISCONNECT = "org.lineageos.pcremote.DISCONNECT"
         private const val ACTION_RESTART = "org.lineageos.pcremote.RESTART"
+
+        /** Waits between start attempts, in seconds: about half a minute in all. */
+        private val RETRY_DELAYS_S = listOf(1L, 2L, 4L, 8L, 15L)
 
         /** Starts or stops the service to match the switch. */
         fun sync(context: Context) {

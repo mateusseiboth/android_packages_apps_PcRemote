@@ -71,11 +71,17 @@ Part of the platform build (`PcRemote` in `PRODUCT_PACKAGES`). Without a full bu
 - The native code can be compiled with the tree's clang against `external/freerdp` headers
   (`android/gen/` holds the generated ones).
 
+Logs: `adb logcat -s PcRemote PcRemote/FreeRDP`. FreeRDP's own log (WLog)
+goes to the `PcRemote/FreeRDP` tag at INFO; a server that does not start says which step failed
+under `PcRemote`. A failed start is retried for about half a minute (for example after a crash,
+while Android brings the service back).
+
 ## Integration
 
 - `local_manifest.xml`: `external/freerdp` (branch `pc`) and `packages/apps/PcRemote`.
 - `device.mk`: `PRODUCT_PACKAGES += PcRemote` (pulls in the permission files below).
-- `etc/privapp-permissions-pcremote.xml`: MODIFY_AUDIO_ROUTING, CAPTURE_AUDIO_OUTPUT.
+- `etc/privapp-permissions-pcremote.xml`: MODIFY_AUDIO_ROUTING, CAPTURE_AUDIO_OUTPUT,
+  START_FOREGROUND_SERVICES_FROM_BACKGROUND (the service comes back on its own after a restart).
 - `etc/default-permissions-pcremote.xml`: POST_NOTIFICATIONS and ACCESS_LOCAL_NETWORK.
 - SELinux: the app runs as `platform_app` (platform certificate); listening on a TCP port above
   1024, injecting input, mirroring the display and registering an audio policy are binder calls

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 #include <pthread.h>
+#include <android/log.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -16,6 +17,8 @@
 #include "pcremote.h"
 
 #define TAG SERVER_TAG("pcremote")
+#define LOGCAT_TAG "PcRemote"
+#define LOGCAT_FREERDP_TAG "PcRemote/FreeRDP"
 #define CALLBACKS "org/lineageos/pcremote/server/ServerCallbacks"
 
 /* Sustained H.264 rate and frame rate: smooth on a local network, light on the encoder. */
@@ -58,6 +61,38 @@ void pcremote_check(JNIEnv* env)
 		return;
 	(*env)->ExceptionDescribe(env);
 	(*env)->ExceptionClear(env);
+}
+
+/* WLog levels (TRACE..FATAL) to logcat priorities. */
+static const int LOG_PRIORITIES[] = { ANDROID_LOG_VERBOSE, ANDROID_LOG_DEBUG, ANDROID_LOG_INFO,
+	                                  ANDROID_LOG_WARN,    ANDROID_LOG_ERROR, ANDROID_LOG_FATAL };
+
+static BOOL wlog_to_logcat(const wLogMessage* msg)
+{
+	const int priority =
+	    (msg->Level < ARRAYSIZE(LOG_PRIORITIES)) ? LOG_PRIORITIES[msg->Level] : ANDROID_LOG_FATAL;
+	__android_log_print(priority, LOGCAT_FREERDP_TAG, "[%s] %s",
+	                    msg->FunctionName ? msg->FunctionName : "",
+	                    msg->TextString ? msg->TextString : "");
+	return TRUE;
+}
+
+/* FreeRDP's log (WLog) straight to logcat, at INFO, whatever its default appender does. */
+static void route_wlog(void)
+{
+	wLog* root = WLog_GetRoot();
+	if (!root)
+	{
+		__android_log_print(ANDROID_LOG_ERROR, LOGCAT_TAG,
+		                    "WinPR logging did not start: FreeRDP cannot accept clients");
+		return;
+	}
+	wLogCallbacks callbacks = { 0 };
+	callbacks.message = wlog_to_logcat;
+	if (!WLog_SetLogAppenderType(root, WLOG_APPENDER_CALLBACK) ||
+	    !WLog_ConfigureAppender(WLog_GetLogAppender(root), "callbacks", &callbacks) ||
+	    !WLog_SetLogLevel(root, WLOG_INFO))
+		__android_log_print(ANDROID_LOG_WARN, LOGCAT_TAG, "FreeRDP log not routed to logcat");
 }
 
 static char* get_string(JNIEnv* env, jstring value)
@@ -124,18 +159,28 @@ static jboolean jni_start(JNIEnv* env, jclass cls, jstring configDir, jint port,
 	shadow_subsystem_set_entry(ShadowSubsystemEntry);
 	android_subsystem_set_size((UINT32)width, (UINT32)height);
 
-	BOOL rc = FALSE;
+	const char* failed = NULL;
 	g_server = shadow_server_new();
-	if (g_server && dir && sam && configure(g_server, port, dir, sam))
-		rc = (shadow_server_init(g_server) >= 0) && (shadow_server_start(g_server) >= 0);
+	if (!g_server || !dir || !sam)
+		failed = "allocation";
+	else if (!configure(g_server, port, dir, sam))
+		failed = "settings";
+	else if (shadow_server_init(g_server) < 0)
+		failed = "init (certificate, subsystem)";
+	else if (shadow_server_start(g_server) < 0)
+		failed = "start (listening socket)";
 	free(dir);
 	free(sam);
-	if (!rc)
+	if (failed)
 	{
-		WLog_ERR(TAG, "the server did not start on port %d", port);
+		__android_log_print(ANDROID_LOG_ERROR, LOGCAT_TAG, "server did not start on port %d: %s",
+		                    port, failed);
 		stop_server();
+		return JNI_FALSE;
 	}
-	return rc ? JNI_TRUE : JNI_FALSE;
+	__android_log_print(ANDROID_LOG_INFO, LOGCAT_TAG, "server listening on port %d (%dx%d)", port,
+	                    width, height);
+	return JNI_TRUE;
 }
 
 static void jni_stop(JNIEnv* env, jclass cls)
@@ -275,6 +320,7 @@ JNIEXPORT jboolean JNICALL Java_org_lineageos_pcremote_server_RemoteNative_init(
 	if ((*env)->GetJavaVM(env, &g_jni.vm) != JNI_OK)
 		return JNI_FALSE;
 	jniVm = g_jni.vm;
+	route_wlog();
 	if (!find_callbacks(env))
 		return JNI_FALSE;
 	return ((*env)->RegisterNatives(env, cls, METHODS, ARRAYSIZE(METHODS)) == 0) ? JNI_TRUE

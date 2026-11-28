@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT" />
     <!-- The server runs in a foreground service with a notification, also after a restart. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Coming back after a restart or a crash happens in the background (signature|privileged). -->
+    <uses-permission android:name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

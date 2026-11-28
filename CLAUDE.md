@@ -10,6 +10,9 @@
 - The native subsystem is called from FreeRDP's threads: `pcremote_env()` attaches them once.
   Frames: the app pushes, the capture thread swaps and publishes; `shadow_subsystem_frame_update`
   blocks until clients take the frame.
+- Android app processes have no HOME: FreeRDP code that asks for a home directory fails there
+  (fixed for peer settings in the fork). A host run with `env -i` reproduces it.
+- Logs: WLog is routed to logcat tag `PcRemote/FreeRDP` in `RemoteNative.init` (`route_wlog`).
 - HSUM: the person is user 10; the service runs in their user. Use the default display unless a
   setting says otherwise.
 - Tables over if/else (scancode map, button maps, status texts), small functions, names start

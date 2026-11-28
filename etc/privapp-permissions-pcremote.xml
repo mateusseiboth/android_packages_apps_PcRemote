@@ -5,5 +5,7 @@
         <!-- Sound for clients: a loopback audio policy mix of what apps play. -->
         <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
         <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
+        <!-- The server comes back after a restart or a crash, from the background. -->
+        <permission name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
     </privapp-permissions>
 </permissions>

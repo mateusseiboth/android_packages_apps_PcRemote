@@ -70,6 +70,8 @@ static UINT32 g_height = 720;
 
 static void call_input(jmethodID method, jint flags, jint a, jint b)
 {
+	WLog_DBG(TAG, "input flags=0x%04" PRIx32 " %" PRId32 " %" PRId32, (UINT32)flags, (INT32)a,
+	         (INT32)b);
 	JNIEnv* env = pcremote_env();
 	if (!env || !g_jni.callbacks)
 		return;
@@ -216,6 +218,8 @@ static void publish(AndroidSubsystem* subsystem, BOOL everything)
 		return;
 
 	/* Waits until every client took the frame: the clients pace the capture. */
+	WLog_DBG(TAG, "frame %" PRIu16 "x%" PRIu16 " at %" PRIu16 ",%" PRIu16, invalid.right - invalid.left,
+	         invalid.bottom - invalid.top, invalid.left, invalid.top);
 	shadow_subsystem_frame_update(&subsystem->base);
 
 	EnterCriticalSection(&surface->lock);
