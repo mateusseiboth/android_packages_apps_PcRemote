@@ -92,12 +92,12 @@ static void reset_input_log(void)
 	(void)InterlockedExchange(&g_inputDropsLogged, 0);
 }
 
-static void log_input(InputKind kind, jint flags, jint a, jint b)
+/* Only that input arrived: key codes and positions would put a typed password in the log. */
+static void log_input(InputKind kind)
 {
 	const DWORD level =
 	    (InterlockedIncrement(&g_inputLogged[kind]) <= INPUT_LOG_LIMIT) ? WLOG_INFO : WLOG_DEBUG;
-	WLog_Print(WLog_Get(TAG), level, "%s input flags=0x%04" PRIx32 " %" PRId32 " %" PRId32,
-	           INPUT_NAMES[kind], (UINT32)flags, (INT32)a, (INT32)b);
+	WLog_Print(WLog_Get(TAG), level, "%s input", INPUT_NAMES[kind]);
 }
 
 static void call_input(jmethodID method, jint flags, jint a, jint b)
@@ -122,7 +122,7 @@ static BOOL on_synchronize(rdpShadowSubsystem* subsystem, rdpShadowClient* clien
 static BOOL on_keyboard(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UINT16 flags,
                         UINT8 code)
 {
-	log_input(INPUT_KEY, flags, code, 0);
+	log_input(INPUT_KEY);
 	call_input(g_jni.onKeyboard, flags, code, 0);
 	return TRUE;
 }
@@ -130,7 +130,7 @@ static BOOL on_keyboard(rdpShadowSubsystem* subsystem, rdpShadowClient* client, 
 static BOOL on_unicode(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UINT16 flags,
                        UINT16 code)
 {
-	log_input(INPUT_KEY, flags, code, 0);
+	log_input(INPUT_KEY);
 	call_input(g_jni.onUnicode, flags, code, 0);
 	return TRUE;
 }
@@ -140,7 +140,7 @@ static BOOL on_mouse(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UIN
 {
 	/* Moves would use up the logged events before the first click. */
 	if (flags != PTR_FLAGS_MOVE)
-		log_input(INPUT_MOUSE, flags, x, y);
+		log_input(INPUT_MOUSE);
 	call_input(g_jni.onMouse, flags, x, y);
 	return TRUE;
 }
@@ -148,7 +148,7 @@ static BOOL on_mouse(rdpShadowSubsystem* subsystem, rdpShadowClient* client, UIN
 static BOOL on_extended_mouse(rdpShadowSubsystem* subsystem, rdpShadowClient* client,
                               UINT16 flags, UINT16 x, UINT16 y)
 {
-	log_input(INPUT_MOUSE, flags, x, y);
+	log_input(INPUT_MOUSE);
 	call_input(g_jni.onExtendedMouse, flags, x, y);
 	return TRUE;
 }

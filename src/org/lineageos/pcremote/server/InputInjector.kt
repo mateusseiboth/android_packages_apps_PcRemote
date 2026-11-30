@@ -176,8 +176,10 @@ class InputInjector(private val context: Context, private val displayId: Int = D
         // Pointer moves would use up the logged events before the first click.
         if (injected && event is MotionEvent && event.actionMasked == MotionEvent.ACTION_HOVER_MOVE) return
         val count = logged.incrementAndGet()
-        if (count <= LOG_LIMIT) Log.i(TAG, "injected=$injected $event")
-        if (!injected && count in (LOG_LIMIT + 1)..FAILURE_LOG_LIMIT) Log.w(TAG, "injected=false $event")
+        // Never the event itself: its key codes and positions would put a typed password in the log.
+        val kind = event.javaClass.simpleName
+        if (count <= LOG_LIMIT) Log.i(TAG, "injected=$injected $kind")
+        if (!injected && count in (LOG_LIMIT + 1)..FAILURE_LOG_LIMIT) Log.w(TAG, "injected=false $kind")
     }
 
     private companion object {
