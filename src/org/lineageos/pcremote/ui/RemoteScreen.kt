@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Person
@@ -145,7 +146,7 @@ fun RemoteScreen(onBack: () -> Unit) {
 @Composable
 private fun Card(content: @Composable () -> Unit) {
     Surface(shape = CARD, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
     }
 }
 
@@ -249,19 +250,28 @@ private fun ConnectedNow(clients: List<RemoteClient>) {
 private fun AccessCard(config: RemoteConfig, onEdit: (Editing) -> Unit) {
     Card {
         CardTitle(R.string.access_title)
-        AccessRow(R.string.label_user, config.username) { onEdit(Editing.USER) }
-        AccessRow(R.string.label_password, stringResource(if (config.hasPassword) R.string.password_set else R.string.password_not_set)) { onEdit(Editing.PASSWORD) }
-        AccessRow(R.string.label_port, config.port.toString()) { onEdit(Editing.PORT) }
+        AccessRow(Icons.Filled.Person, R.string.label_user, config.username) { onEdit(Editing.USER) }
+        val password = stringResource(if (config.hasPassword) R.string.password_set else R.string.password_not_set)
+        AccessRow(Icons.Filled.Password, R.string.label_password, password) { onEdit(Editing.PASSWORD) }
+        AccessRow(Icons.Filled.Router, R.string.label_port, config.port.toString()) { onEdit(Editing.PORT) }
     }
 }
 
+/** An editable setting: the same tonal row as the connection details, with a pencil at the end. */
 @Composable
-private fun AccessRow(label: Int, value: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp)) {
-        Column {
-            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun AccessRow(icon: ImageVector, label: Int, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(start = 16.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.bodyLarge)
         }
+        Icon(Icons.Filled.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
     }
 }
 
