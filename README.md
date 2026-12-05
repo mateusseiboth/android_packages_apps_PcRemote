@@ -14,7 +14,9 @@ It is off by default, and nothing listens on the network while it is off.
 - **Settings screen** (`ui/`): the switch; the addresses and port to type on the other computer,
   the user name and a reminder of the password; who is connected now, with a Disconnect button;
   user name, password and port. The switch asks for a password first; the password itself is
-  never stored, only its NT hash.
+  never stored, only its NT hash. The switch sits in a large header card whose color follows the
+  server (off, starting, waiting, someone connected, failed); on a wide window the connection details
+  and the settings take two columns.
 - **Server**: FreeRDP's shadow server on the chosen port (3389 by default), Network Level
   Authentication (CredSSP with NTLM against a SAM file holding the NT hash), TLS with a self
   signed certificate the server creates on first start, several clients at once.
