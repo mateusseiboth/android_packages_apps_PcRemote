@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">远程桌面</string>
+
+    <string name="switch_title">远程桌面</string>
+    <string name="status_off">已关闭。其他电脑无法连接。</string>
+    <string name="status_starting">正在开启</string>
+    <string name="status_listening">已开启，正在等待连接。</string>
+    <string name="status_connected">当前有人已连接。</string>
+    <string name="status_failed">无法开启，请尝试其他端口。</string>
+
+    <string name="connect_title">如何连接</string>
+    <string name="connect_text">在另一台电脑的远程桌面应用中输入以下地址之一，再输入下方的用户名和密码。</string>
+    <string name="connect_no_network">此电脑未连接到网络。</string>
+    <string name="label_address">地址</string>
+    <string name="label_user">用户</string>
+    <string name="label_password">密码</string>
+    <string name="label_password_again">再次输入密码</string>
+    <string name="label_port">端口</string>
+    <string name="password_yours">你为远程访问设置的密码</string>
+
+    <string name="clients_title">当前已连接</string>
+    <string name="clients_none">当前无人连接。</string>
+    <string name="client_unknown">未知地址</string>
+    <string name="client_user">身份：%1$s</string>
+
+    <string name="access_title">访问控制</string>
+    <string name="password_set">已设置</string>
+    <string name="password_not_set">未设置。请先设置密码再开启远程桌面。</string>
+    <string name="password_title">远程访问密码</string>
+    <string name="password_text">请至少使用 %1$d 个字符。任何知道此密码和地址的人都可以操作这台电脑。</string>
+
+    <string name="action_back">返回</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_copy">复制</string>
+    <string name="action_disconnect">断开连接</string>
+
+    <string name="channel_listening">远程桌面已开启</string>
+    <string name="channel_connected">远程桌面连接</string>
+    <string name="notification_on">远程桌面已开启</string>
+    <string name="notification_on_text">连接到 %1$s</string>
+    <string name="notification_no_network">正在等待网络</string>
+    <string name="notification_connected">有人正在远程使用这台电脑</string>
+</resources>
