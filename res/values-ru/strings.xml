@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Удалённый рабочий стол</string>
+
+    <string name="switch_title">Удалённый рабочий стол</string>
+    <string name="status_off">Выключено. Другие компьютеры не могут подключиться.</string>
+    <string name="status_starting">Включение</string>
+    <string name="status_listening">Включено. Ожидание подключения.</string>
+    <string name="status_connected">Сейчас кто-то подключён.</string>
+    <string name="status_failed">Не удалось включить. Попробуйте другой порт.</string>
+
+    <string name="connect_title">Как подключиться</string>
+    <string name="connect_text">В приложении удалённого рабочего стола на другом компьютере введите один из этих адресов, а затем пользователя и пароль ниже.</string>
+    <string name="connect_no_network">Этот компьютер не подключён к сети.</string>
+    <string name="label_address">Адрес</string>
+    <string name="label_user">Пользователь</string>
+    <string name="label_password">Пароль</string>
+    <string name="label_password_again">Повторите пароль</string>
+    <string name="label_port">Порт</string>
+    <string name="password_yours">Тот, который вы задали для удалённого доступа</string>
+
+    <string name="clients_title">Подключены сейчас</string>
+    <string name="clients_none">Никто не подключён.</string>
+    <string name="client_unknown">Неизвестный адрес</string>
+    <string name="client_user">Под именем %1$s</string>
+
+    <string name="access_title">Доступ</string>
+    <string name="password_set">Задан</string>
+    <string name="password_not_set">Не задан. Задайте пароль, чтобы включить удалённый рабочий стол.</string>
+    <string name="password_title">Пароль для удалённого доступа</string>
+    <string name="password_text">Минимальная длина пароля: %1$d. Любой, кто знает этот пароль и адрес, сможет пользоваться этим компьютером.</string>
+
+    <string name="action_back">Назад</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_disconnect">Отключить</string>
+
+    <string name="channel_listening">Удалённый рабочий стол включён</string>
+    <string name="channel_connected">Подключения к удалённому рабочему столу</string>
+    <string name="notification_on">Удалённый рабочий стол включён</string>
+    <string name="notification_on_text">Подключитесь по адресу %1$s</string>
+    <string name="notification_no_network">Ожидание сети</string>
+    <string name="notification_connected">Кто-то удалённо использует этот компьютер</string>
+</resources>
