@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سطح المكتب البعيد</string>
+
+    <string name="switch_title">سطح المكتب البعيد</string>
+    <string name="status_off">متوقف. لا يمكن للحواسيب الأخرى الاتصال.</string>
+    <string name="status_starting">جارٍ التشغيل</string>
+    <string name="status_listening">مفعّل. في انتظار الاتصال.</string>
+    <string name="status_connected">شخص ما متصل الآن.</string>
+    <string name="status_failed">تعذّر التشغيل. جرّب منفذاً آخر.</string>
+
+    <string name="connect_title">كيفية الاتصال</string>
+    <string name="connect_text">في تطبيق سطح مكتب بعيد على الحاسوب الآخر، اكتب أحد هذه العناوين، ثم اسم المستخدم وكلمة المرور أدناه.</string>
+    <string name="connect_no_network">هذا الحاسوب غير متصل بشبكة.</string>
+    <string name="label_address">العنوان</string>
+    <string name="label_user">المستخدم</string>
+    <string name="label_password">كلمة المرور</string>
+    <string name="label_password_again">إعادة كلمة المرور</string>
+    <string name="label_port">المنفذ</string>
+    <string name="password_yours">الكلمة التي عيّنتها للوصول البعيد</string>
+
+    <string name="clients_title">المتصلون الآن</string>
+    <string name="clients_none">لا يوجد أي متصل.</string>
+    <string name="client_unknown">عنوان غير معروف</string>
+    <string name="client_user">باسم %1$s</string>
+
+    <string name="access_title">الوصول</string>
+    <string name="password_set">تعيين</string>
+    <string name="password_not_set">غير مُعيّنة. عيّن واحدة لتشغيل سطح المكتب البعيد.</string>
+    <string name="password_title">كلمة مرور الوصول البعيد</string>
+    <string name="password_text">استخدم %1$d أحرف على الأقل. يمكن لأي شخص يملك كلمة المرور هذه والعنوان استخدام هذا الحاسوب.</string>
+
+    <string name="action_back">رجوع</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_disconnect">قطع الاتصال</string>
+
+    <string name="channel_listening">سطح المكتب البعيد مفعّل</string>
+    <string name="channel_connected">اتصالات سطح المكتب البعيد</string>
+    <string name="notification_on">سطح المكتب البعيد مفعّل</string>
+    <string name="notification_on_text">الاتصال بـ %1$s</string>
+    <string name="notification_no_network">في انتظار شبكة</string>
+    <string name="notification_connected">يستخدم شخص ما هذا الحاسوب عن بُعد</string>
+</resources>
