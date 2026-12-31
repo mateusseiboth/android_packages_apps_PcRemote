@@ -32,8 +32,9 @@ It is off by default, and nothing listens on the network while it is off.
   modifiers and Caps/Num/Scroll Lock are tracked; Unicode input from clients is typed. Mouse
   moves, the left, right, middle, back and forward buttons and both wheels are injected on the
   mirrored display.
-- **Clipboard** both ways (text): READ_CLIPBOARD_IN_BACKGROUND lets the service follow the
-  user's clipboard.
+- **Clipboard** both ways (text), only while a client is connected: READ_CLIPBOARD_IN_BACKGROUND
+  lets the service follow the user's clipboard, and SUPPRESS_CLIPBOARD_ACCESS_NOTIFICATION keeps
+  Android's "pasted from your clipboard" toast from showing on each copy.
 - **Sound**: what apps play (media, games, unspecified) is looped back by an audio policy mix
   (MODIFY_AUDIO_ROUTING, CAPTURE_AUDIO_OUTPUT) while it keeps playing on the PC, and sent to the
   clients at 44.1 kHz stereo.

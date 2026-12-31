@@ -8,8 +8,10 @@ import android.os.Looper
 
 /**
  * Text on the clipboard of the signed-in user goes to the clients, text a client copies comes
- * here. The service runs in the background, so reading needs READ_CLIPBOARD_IN_BACKGROUND
- * (platform signature). What came from a client is not sent back.
+ * here. Runs only while a client is connected. The service runs in the background, so reading
+ * needs READ_CLIPBOARD_IN_BACKGROUND, and SUPPRESS_CLIPBOARD_ACCESS_NOTIFICATION keeps Android
+ * from showing its "pasted from your clipboard" toast on each copy (both platform signature).
+ * What came from a client is not sent back.
  */
 class ClipboardSync(private val context: Context) {
     private val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -17,7 +19,9 @@ class ClipboardSync(private val context: Context) {
     private var lastFromClient: String? = null
     private val listener = ClipboardManager.OnPrimaryClipChangedListener { push() }
 
+    /** The client that just connected gets what is on the clipboard now. */
     fun start() = main.post {
+        lastFromClient = null
         clipboard.addPrimaryClipChangedListener(listener)
         push()
     }

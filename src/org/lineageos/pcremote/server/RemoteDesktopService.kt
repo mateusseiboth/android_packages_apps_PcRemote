@@ -90,7 +90,6 @@ class RemoteDesktopService : Service(), ServerCallbacks {
         if (running) {
             RemoteState.setStatus(ServerStatus.LISTENING)
             PointerShape.send(this)
-            clipboard.start()
             return
         }
         val delay = RETRY_DELAYS_S.getOrNull(attempt - 1)
@@ -106,7 +105,6 @@ class RemoteDesktopService : Service(), ServerCallbacks {
 
     override fun onDestroy() {
         stopSharing()
-        clipboard.stop()
         lifecycle.execute {
             if (running) RemoteNative.stop()
             running = false
@@ -117,11 +115,16 @@ class RemoteDesktopService : Service(), ServerCallbacks {
         super.onDestroy()
     }
 
-    /** The screen and sound are captured only while someone is connected. */
+    /**
+     * The screen, sound and clipboard are followed only while someone is connected. Reading the
+     * clipboard with nobody connected made Android show its "pasted from your clipboard" toast on
+     * every copy (#750).
+     */
     private fun startSharing() {
         if (sharing) return
         sharing = true
         mirror.start()
+        clipboard.start()
         // Sound is optional: a refused audio policy costs the sound, not the session.
         runCatching { audio.start() }.onFailure { Log.w(TAG, "no sound for clients: ${it.javaClass.simpleName}: ${it.message}", it) }
     }
@@ -130,6 +133,7 @@ class RemoteDesktopService : Service(), ServerCallbacks {
         if (!sharing) return
         sharing = false
         mirror.stop()
+        clipboard.stop()
         audio.stop()
     }
 

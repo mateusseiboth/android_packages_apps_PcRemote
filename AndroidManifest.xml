@@ -14,6 +14,9 @@
     <uses-permission android:name="android.permission.INJECT_EVENTS" />
     <!-- Follow the clipboard from the background service (platform signature). -->
     <uses-permission android:name="android.permission.READ_CLIPBOARD_IN_BACKGROUND" />
+    <!-- Syncing the clipboard with a connected client is not an app reading it, so no
+         "pasted from your clipboard" toast on each copy (platform signature, #750). -->
+    <uses-permission android:name="android.permission.SUPPRESS_CLIPBOARD_ACCESS_NOTIFICATION" />
     <!-- Send what apps play to the clients: a loopback audio policy mix. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
     <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT" />
